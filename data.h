@@ -14,10 +14,10 @@ const int FrePerSlicing = 1800;
 const int ExtraTime = 105;
 
 typedef struct Request_ {
-    int request_id; // 此次请求的 id
-    int object_id; // 此次请求读取的对象 id 
-    int prev_id; // 此次读取的对象的上一次请求 id
-    bool is_done; // 此次读取是否完成
+    int request_id; // ID of this request
+    int object_id; // Object ID to read in this request 
+    int prev_id; // Previous request ID for this object
+    bool is_done; // Whether this read is completed
     int timestamp;
 
     Request_() : request_id(0), object_id(0), prev_id(0), is_done(false), timestamp(0) {}
@@ -26,12 +26,12 @@ typedef struct Request_ {
 } Request;
 
 typedef struct Object_ {
-    int replica[RepNum + 1]; // 储存 3 个副本所在硬盘的编号
-    std::vector<std::vector<int>> unit; // 储存各个副本的对象块在磁盘中的位置
+    int replica[RepNum + 1]; // Stores the disk IDs of the 3 replicas
+    std::vector<std::vector<int>> unit; // Stores the position of object blocks for each replica on the disk
     std::vector<int>read_phase;
     int size; 
     int tag;
-    int last_request_point; // 储存最近一次读取该对象的请求 id 
+    int last_request_point; // Stores the request ID of the last read for this object 
     bool is_delete;
     bool is_requested;
     std::list<int> request_ids;
@@ -49,12 +49,12 @@ class SharedData {
 
 public:
     SharedData();
-    // 单例访问点
+    // Singleton access point
     static SharedData& instance() {
         static SharedData instance;
         return instance;
     }
-    // 可复制删除,保证单例
+    // Delete copy constructor to ensure singleton
     SharedData(const SharedData&) = delete;
     SharedData& operator=(const SharedData&) = delete;
 
@@ -68,8 +68,8 @@ public:
     std::vector<Request> request;
     std::vector<Object> object;
     std::vector<std::vector<int>> fre_del, fre_write, fre_read;
-    std::vector<int> disk_partition; // 磁盘分区
-    std::vector<int> tag_max_capacity; // 标签最大容量
+    std::vector<int> disk_partition; // Disk partition
+    std::vector<int> tag_max_capacity; // Max capacity per tag
     std::vector<int> readable_labels;
     std::vector<int> label_assignment;
     // std::vector<int> 

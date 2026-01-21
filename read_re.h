@@ -11,8 +11,8 @@
 #include "data.h"
 
 struct State {
-    int g; // 剩余令牌
-    int s; // 上一次操作状态
+    int g; // Remaining tokens
+    int s; // Last operation state
     
     bool operator==(const State& other) const {
         return g == other.g && s == other.s;
@@ -34,17 +34,17 @@ struct Segment {
 };
 
 
-// 重构: 基于对象而不是请求的读取策略
+// Refactor: Object-based reading strategy instead of request-based
 class Reader {
 
     SharedData& data_;
-    std::vector<std::vector<int>> current_object; // 各个硬盘当前的要读取的对象
-    std::vector<std::vector<int>> current_phase; // 各个硬盘当前的请求被读取的次数
-    std::vector<std::vector<int>> read_count; // 本此连续读取的次数
-    std::vector<std::vector<std::vector<int>>> finish_list; // 读取完当前对象可以完成的请求
+    std::vector<std::vector<int>> current_object; // Objects currently being read on each disk
+    std::vector<std::vector<int>> current_phase; // Number of times current request has been read on each disk
+    std::vector<std::vector<int>> read_count; // Count of continuous reads this time
+    std::vector<std::vector<std::vector<int>>> finish_list; // Requests that can be completed after reading current object
     std::vector<std::string> action;
     
-    inline int dist(int disk_point, int block) { // 计算硬盘磁头和block之间的距离
+    inline int dist(int disk_point, int block) { // Calculate distance between disk head and block
         if (disk_point <= block) return block - disk_point;
         else return data_.V - disk_point + block;
     }
@@ -87,15 +87,15 @@ class Reader {
     }
     
     
-    // 根据磁头位置返回下一个要读取的对象
+    // Return next object to read based on head position
     int get_nearest_object(int disk_id,int point_index);
-    // 为当前磁盘分配请求对象
+    // Assign request object to current disk
     //void assign_best_path(int disk_id, int s_initial);
     void assign_object(int disk_id, int point_index);
-    // 记录对象读取完成
+    // Record object read completion
     void record_read_done(int disk_id, int& success_read, std::vector<int>& req_id ,int point_index);
 
-    int f(int x, double timepast); // 得分函数
+    int f(int x, double timepast); // Score function
 
     std::pair<int, int> findMaxScoreInterval(std::vector<int> &disk, int s, int disk_id, int point_index);
 

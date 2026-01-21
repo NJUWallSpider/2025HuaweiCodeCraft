@@ -1,20 +1,20 @@
 #include "write.h"
 #include <random>
 
-bool Writer::is_disk_space_sufficient(const std::vector<int> &disk_unit, int size) {// 判断硬盘空间是否足够
+bool Writer::is_disk_space_sufficient(const std::vector<int> &disk_unit, int size) {// Check if disk space is sufficient
     int free_space = 0;
 
-    // 遍历硬盘的存储单元，统计空闲空间
+    // Iterate through disk storage units to count free space
     for (int i = 1; i <= data_.V; i++) {
-        if (disk_unit[i] == 0) { // 空闲块
+        if (disk_unit[i] == 0) { // Free block
             free_space++;
         }
-        if (free_space >= size) { // 如果空闲空间已经足够
+        if (free_space >= size) { // If free space is sufficient
             return true;
         }
     }
 
-    return false; // 空闲空间不足
+    return false; // Insufficient free space
 }
 
 int getRandomNumber(int a, int b) {
@@ -23,9 +23,9 @@ int getRandomNumber(int a, int b) {
 
 void Writer::do_object_write(std::vector<int> &object_unit, std::vector<int> &disk_unit, int size, int tag, int object_id) {
 
-    int current_write_point = 0; // 当前写入的位置
+    int current_write_point = 0; // Current write position
 
-    // 该标签对应的区域范围
+    // Area range corresponding to this tag
     int index;
     for (index = 1; index <= data_.M; index++) {
         if (data_.label_assignment[index] == tag) break;
@@ -40,7 +40,7 @@ void Writer::do_object_write(std::vector<int> &object_unit, std::vector<int> &di
     int b = data_.disk_partition[(index + data_.M) % data_.M];
     int bf = data_.disk_partition[data_.M];
 
-    //用do_segregated_fit函数实现大小分离分配
+    // Use do_segregated_fit function to implement segregated fit allocation
     do_segregated_fit(object_unit, disk_unit, size, object_id, a, b, &current_write_point);
 
     // int neighbor = 1;
@@ -61,13 +61,13 @@ void Writer::do_object_write(std::vector<int> &object_unit, std::vector<int> &di
         do_segregated_fit(object_unit, disk_unit, size, object_id, 1, data_.V, &current_write_point);
     }
     
-    if(current_write_point == size){//存储成功
+    if(current_write_point == size){// Storage successful
         change_disk = false;
         change_count = 0;
         return;
     }
 
-    if(current_write_point < size && change_count != data_.N) {//当前硬盘没有足够的连续空间存储该对象
+    if(current_write_point < size && change_count != data_.N) {// Current disk does not have enough continuous space to store this object
         change_disk=true;
         change_count++;
         return;
@@ -82,18 +82,18 @@ void Writer::write_action() {
 
     for (int i = 1; i <= n_write; i++) {
         int id, size, tag;
-        scanf("%d%d%d", &id, &size,&tag); // 省略读取 obj_tag , id 从 1 开始, 每次递增 1
+        scanf("%d%d%d", &id, &size,&tag); // Skip reading obj_tag, id starts from 1, increments by 1
         // if (id > 0.9 * data_.object.size()) {
         //     data_.object.resize(data_.object.size() * 2);
         // }
-        data_.object.at(id).last_request_point = 0; // 首个对象没有上一次请求
+        data_.object.at(id).last_request_point = 0; // First object has no previous request
         data_.object.at(id).size = size;
         data_.object.at(id).tag = tag;
         data_.object.at(id).is_delete = false;
         
-        std::vector<int> disk_used(data_.N + 1 , 0); // 标记硬盘是否已被使用
-        // 为对象的每个副本分配空间，j：副本编号
-        // // 先在磁头离label最近的磁盘存一个
+        std::vector<int> disk_used(data_.N + 1 , 0); // Mark if disk has been used
+        // Allocate space for each replica of the object, j: replica index
+        // // First store one on the disk closest to label
         // int min_dist = data_.V, disk_id = 0;
         // int index;
         // for (index = 1; index <= data_.M; index++) {
@@ -119,14 +119,14 @@ void Writer::write_action() {
         for (int j = 1; j <= RepNum; j++) {
             do {       
                 for (int n = 0; n < data_.N; n++) {
-                    int try_disk_id = (id + j + n) % data_.N + 1; // 硬盘选取策略（顺序）
+                    int try_disk_id = (id + j + n) % data_.N + 1; // Disk selection strategy (sequential)
 
-                    if(!disk_used[try_disk_id]) {//当前硬盘未被副本使用过
+                    if(!disk_used[try_disk_id]) {// Current disk has not been used by replica
                         
-                        if (!is_disk_space_sufficient(data_.disk.at(try_disk_id), size)) {// 检查硬盘剩余容量是否足够
-                            continue; // 如果硬盘空间不足，尝试下一个硬盘
+                        if (!is_disk_space_sufficient(data_.disk.at(try_disk_id), size)) {// Check if remaining disk capacity is sufficient
+                            continue; // If disk space is insufficient, try next disk
                         }
-                        // 分配空间
+                        // Allocate space
                         data_.object.at(id).replica[j] = try_disk_id;
                         data_.object.at(id).unit[j].resize(size + 1, 0);
                         do_object_write(data_.object.at(id).unit[j], data_.disk.at(try_disk_id), size, tag, id);

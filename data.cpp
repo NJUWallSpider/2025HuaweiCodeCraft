@@ -42,7 +42,7 @@ SharedData::SharedData():
 {
     std::cin >> T >> M >> N >> V >> G >> K;
 
-    // 初始化数据
+    // Initialize data
     disk = std::vector<std::vector<int>>(N + 1, std::vector<int>(V + 1, 0));
     //disk_point = std::vector<int>(N + 1, 1);
     disk_point = std::vector<std::vector<int>>(N + 1, std::vector<int>(2, 1));
@@ -56,7 +56,7 @@ SharedData::SharedData():
 
     vec = std::vector<int>(M + 1, rand());
 
-    // 读取预处理数据
+    // Read pre-processed data
     for (int i = 0; i < M; i++) {
         for (int j = 0; j < (T - 1) / FrePerSlicing + 1; j++) {
             std::cin >> fre_del.at(i).at(j);
@@ -75,7 +75,7 @@ SharedData::SharedData():
         }
     }
 
-    std::vector<std::vector<double>> correlationMatrix = Count_Correlation(fre_read);//计算相关系数矩阵
+    std::vector<std::vector<double>> correlationMatrix = Count_Correlation(fre_read);// Calculate correlation matrix
     std::vector<bool> paired(M + 1, false);
     
     int count = 1;
@@ -87,7 +87,7 @@ SharedData::SharedData():
         double max_correlation = std::numeric_limits<double>::lowest();
         int next_n = -1;
 
-        // 2. 选择与 next_m 相关性最大的未配对变量 next_n
+        // 2. Select the unpaired variable next_n with the highest correlation to next_m
         for (int i = 1; i <= M; ++i) {
             if (!paired[i] && correlationMatrix[next_m][i] > max_correlation) {
                 max_correlation = correlationMatrix[next_m][i];
@@ -95,14 +95,14 @@ SharedData::SharedData():
             }
         }
 
-        if (next_n == -1) break; // 没有更多可配对变量
+        if (next_n == -1) break; // No more variables to pair
 
         paired[next_n] = true;
         label_assignment[++count] = next_n;
         n = next_n;
     }
 
-    // 根据预处理数据对磁盘分区数组进行赋值
+    // Assign values to the disk partition array based on pre-processed data
     int total_capacity = 0;
     for (int m = 1; m <= M ; m++) {
         int tag_total_occupied = 0;
@@ -114,17 +114,17 @@ SharedData::SharedData():
         total_capacity += tag_max_capacity[m];
     }
 
-    int available_space = static_cast<int>(V * (1 - buffer)); // 可用磁盘空间
+    int available_space = static_cast<int>(V * (1 - buffer)); // Available disk space
     int allocated_space = 0;
     for (int m = 1; m <= M; m++) {
         int label = label_assignment[m];
         // int label = m;
         double ratio = static_cast<double>(tag_max_capacity[label]) / total_capacity;
-        // 分配磁盘空间
+        // Allocate disk space
         int space_for_tag = static_cast<int>(available_space * ratio);
-        // 更新 disk_partition
+        // Update disk_partition
         disk_partition[m] = allocated_space + space_for_tag;
-       // 累计已分配的空间
+       // Accumulate allocated space
         allocated_space += space_for_tag;
     }
 

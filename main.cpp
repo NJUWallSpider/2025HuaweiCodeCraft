@@ -27,11 +27,11 @@ void assign_read_labels(SharedData& data, int slicing) {
         read_amount[i] = data.fre_read[i][slicing];
     }
     std::vector<int> indices(data.M);
-    // 初始化索引数组为0,1,2,...
+    // Initialize index array to 0, 1, 2, ...
     for (int i = 0; i < data.M; ++i) {
         indices[i] = i;
     }
-    // 按v中的值对索引排序（升序）
+    // Sort indices based on values in v (ascending)
     std::sort(indices.begin(), indices.end(), [&read_amount](int a, int b) {
         return read_amount[a] > read_amount[b];
     });
@@ -50,8 +50,8 @@ void assign_read_labels(SharedData& data, int slicing) {
 
 int main(int argc, char* argv[])
 {
-    //freopen("data/sample_practice.in", "r", stdin); // 将 stdin 重定向到 input.txt 文件
-     // 打开输入文件
+    //freopen("data/sample_practice.in", "r", stdin); // Redirect stdin to input.txt file
+     // Open input file
     SharedData& data = SharedData::instance();
 
     Deleter deleter(data);

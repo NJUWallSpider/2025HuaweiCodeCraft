@@ -21,7 +21,7 @@ void Deleter::delete_action() {
 
     for (int i = 1; i <= n_delete; i++) {
         int id = _id[i];
-        int current_id = data_.object.at(id).last_request_point; // 获取最近一次的请求 id
+        int current_id = data_.object.at(id).last_request_point; // Get the ID of the last request
         while (current_id != 0) {
             if (data_.request.at(current_id).is_done == false) {
                 abort_num++;

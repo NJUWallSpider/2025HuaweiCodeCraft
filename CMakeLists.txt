@@ -1,46 +1,46 @@
-cmake_minimum_required(VERSION 3.8)  # 不要修改
-project(CodeCraft)                   # 不要修改
+cmake_minimum_required(VERSION 3.8)  # Do not modify
+project(CodeCraft)                   # Do not modify
 
-set(CMAKE_CXX_STANDARD      17)      # 不要修改
-set(CMAKE_C_STANDARD        11)      # 不要修改
+set(CMAKE_CXX_STANDARD      17)      # Do not modify
+set(CMAKE_C_STANDARD        11)      # Do not modify
 
-set(EXECUTABLE_OUTPUT_PATH  ${PROJECT_SOURCE_DIR}/) # 不要修改
-option(BUILD_SHARED_LIBS    ""  OFF) # 不要修改
+set(EXECUTABLE_OUTPUT_PATH  ${PROJECT_SOURCE_DIR}/) # Do not modify
+option(BUILD_SHARED_LIBS    ""  OFF) # Do not modify
 
-# # 用于编译检查
-# # 启用所有警告，并将警告视为错误
-# if (MSVC)
-#     add_compile_options(/W4 /WX)
-# else()
-#     add_compile_options(-Wall -Wextra -Wpedantic -Werror)
-# endif()
+# # For compilation checks
+# # Enable all warnings and treat them as errors
+if (MSVC)
+    add_compile_options(/W4 /WX)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+endif()
 
-# # 附加静态分析选项
-# if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-#     add_compile_options(
-#         -Wshadow
-#         -Wformat=2
-#         -Wunused
-#         -Wconversion
-#         -Wsign-conversion
-#         -Wnull-dereference
-#         -Wdouble-promotion
-#         -Wundef
-#     )
+# # Additional static analysis options
+if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(
+        -Wshadow
+        -Wformat=2
+        -Wunused
+        -Wconversion
+        -Wsign-conversion
+        -Wnull-dereference
+        -Wdouble-promotion
+        -Wundef
+    )
 
-#     if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
-#         add_compile_options(-Wuseless-cast)
-#     endif()
-# endif()
+    if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
+        add_compile_options(-Wuseless-cast)
+    endif()
+endif()
 
 
-aux_source_directory(./                     cur_src) # 不要修改
+aux_source_directory(./                     cur_src) # Do not modify
 
-# 如果需要，可以使用aux_source_directory增加目录
+# Use aux_source_directory to add directories if needed
 
-add_executable(code_craft                   ${cur_src}) # ！！！不要修改 code_craft 名称，直接影响结果；可以根据语法在 ${cur_src} 后面追加
+add_executable(code_craft                   ${cur_src}) # !!! Do not modify the code_craft name, it directly affects the result; you can append to ${cur_src} based on syntax
 
-# 以下可以根据需要增加需要链接的库
+# Add libraries to link as needed below
 #if (NOT WIN32)
 #    target_link_libraries(code_craft  pthread  rt  m)
 #endif (NOT WIN32)

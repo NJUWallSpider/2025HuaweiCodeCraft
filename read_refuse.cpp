@@ -7,12 +7,12 @@
 #include <climits>
 #include <utility>
 
-// 拒绝策略：从当前磁头计算，在规定时间内无法完成的请求直接拒绝
+// Refusal strategy: Directly refuse requests that cannot be completed within the specified time calculated from current head
 void Reader::refuse_request(){
     std::vector<int> refuse_id;
     int refuse_count = 0;
     const int LIMIT = 105;
-    //估计读取完当前区间还需要多少个时间片
+    // Estimate how many time slices are needed to finish reading the current interval
     // for (int i = 1; i <= data_.N; i++) {
     //     if (read_time[i] > 0) {
     //         read_time[i]--;
@@ -26,18 +26,18 @@ void Reader::refuse_request(){
     //     }
     //     read_time[i] = std::min(time[0], time[1]);
 
-    //     // 遍历该磁盘所有对象，提前 read_time[i] 个时间片拒绝不在当前区间的请求
+    //     // Iterate all objects on this disk, refuse requests not in current interval read_time[i] slices in advance
     //     std::vector<int>& disk = data_.disk[i];
     //     int total_advance = 1;
     //     do {
-    //         // 当前磁头位置是否有对象
+    //         // Check if there is an object at current head position
     //         if (disk[total_advance] != 0) {
-    //             int object_id = disk[total_advance]; // 获取当前对象 id
-    //             Object& object = data_.object.at(object_id); // 获取当前对象
-    //             // 如果当前对象不在区间内，提前拒绝
+    //             int object_id = disk[total_advance]; // Get current object ID
+    //             Object& object = data_.object.at(object_id); // Get current object
+    //             // Refuse in advance if current object is not in the interval
     //             if (!object.is_requested || (total_advance <= end[i][0] && total_advance >= start[i][0]) 
     //                 || (total_advance <= end[i][1] && total_advance >= start[i][1])) {
-    //                 total_advance += object.size; // 累计移动的距离
+    //                 total_advance += object.size; // Accumulate moved distance
     //                 continue;
     //             }
     //             for (auto it = --object.request_ids.end(); it != object.request_ids.begin(); --it) {
@@ -50,16 +50,16 @@ void Reader::refuse_request(){
     //                     request.is_done = true;
     //                 }
     //             }
-    //             total_advance += object.size; // 累计移动的距离
+    //             total_advance += object.size; // Accumulate moved distance
     //         } else {
-    //             total_advance += 1; // 累计移动的距离
+    //             total_advance += 1; // Accumulate moved distance
     //         }
-    //     } while (total_advance <= data_.V); // 如果移动的距离小于磁盘大小, 继续查找
+    //     } while (total_advance <= data_.V); // Continue searching if moved distance is less than disk size
     // }
 
-    //////保证不能完成的请求全部上报拒绝/////
+    ////// Ensure all uncompletable requests are reported as refused /////
     
-    // 对 refuse_index 进行初始化
+    // Initialize refuse_index
     if(data_.timestamp == LIMIT) {
         for(int i = data_.request_num; i >= 1; i--) {
             Request& request = data_.request.at(i);
